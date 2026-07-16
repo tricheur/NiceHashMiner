@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOM Sentinel — know before your parts go EOL</title>
+<meta name="description" content="Continuous obsolescence and availability monitoring for your bill of materials. Built for hardware teams too small for $10k/yr enterprise tools. Free BOM risk report in 48 hours.">
+<style>
+  :root{
+    --bg:#faf9f7; --fg:#1c1917; --muted:#57534e; --card:#ffffff; --line:#e7e5e4;
+    --accent:#c2410c; --accent-fg:#ffffff; --ok:#166534; --warn:#a16207; --crit:#b91c1c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#151312; --fg:#e7e5e4; --muted:#a8a29e; --card:#201d1b; --line:#37322e;
+           --accent:#f97316; --accent-fg:#1c1917; --ok:#4ade80; --warn:#facc15; --crit:#f87171; }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  a{color:var(--accent)}
+  header{padding:18px 0;border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;justify-content:space-between;align-items:center}
+  .logo{font-weight:700;letter-spacing:.02em;font-size:18px}
+  .logo .beta{font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);
+              border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+  .hero{padding:64px 0 40px}
+  .hero h1{font-size:clamp(28px,5vw,44px);line-height:1.15;letter-spacing:-.01em;max-width:720px}
+  .hero p.sub{margin:20px 0 28px;font-size:19px;color:var(--muted);max-width:640px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:12px 22px;border-radius:8px;font-weight:600;text-decoration:none;
+       border:1px solid var(--accent);cursor:pointer;font-size:16px}
+  .btn.primary{background:var(--accent);color:var(--accent-fg)}
+  .btn.ghost{color:var(--accent);background:transparent}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .stats{display:flex;gap:14px;flex-wrap:wrap;margin:44px 0 8px}
+  .stat{flex:1 1 240px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+  .stat b{display:block;font-size:26px;letter-spacing:-.01em}
+  .stat span{color:var(--muted);font-size:14px}
+  .stat a{color:var(--muted)}
+  section{padding:40px 0;border-top:1px solid var(--line)}
+  h2{font-size:26px;margin-bottom:20px;letter-spacing:-.01em}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
+  .step .n{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--accent);
+           color:var(--accent-fg);text-align:center;line-height:26px;font-weight:700;margin-bottom:10px}
+  ul.report-list{list-style:none;max-width:680px}
+  ul.report-list li{padding:9px 0 9px 30px;position:relative;border-bottom:1px dashed var(--line)}
+  ul.report-list li::before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:700}
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .tier{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column}
+  .tier.featured{border-color:var(--accent)}
+  .tier h3{font-size:18px}
+  .tier .price{font-size:32px;font-weight:700;margin:10px 0 2px}
+  .tier .price small{font-size:14px;font-weight:400;color:var(--muted)}
+  .tier ul{list-style:none;margin:14px 0 20px;flex:1}
+  .tier ul li{padding:5px 0 5px 22px;position:relative;font-size:15px;color:var(--muted)}
+  .tier ul li::before{content:"·";position:absolute;left:6px;color:var(--accent);font-weight:700}
+  .tag{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+  form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px;max-width:680px}
+  label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+  label .opt{color:var(--muted);font-weight:400}
+  input[type=text],input[type=email],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
+    border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;font-size:15px}
+  textarea{min-height:120px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  .fileline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .hint{font-size:13px;color:var(--muted);margin-top:6px}
+  .hp{position:absolute;left:-9999px;opacity:0}
+  .notice{font-size:13px;color:var(--muted);margin-top:14px}
+  .faq details{border-bottom:1px solid var(--line);padding:14px 0}
+  .faq summary{font-weight:600;cursor:pointer}
+  .faq p{margin-top:8px;color:var(--muted)}
+  footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+  footer .cols{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .fineprint{margin-top:18px;font-size:12.5px}
+  .srconly{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">BOM&nbsp;Sentinel<span class="beta">BETA</span></div>
+    <nav><a class="btn ghost" href="#free-report" style="padding:8px 16px">Free BOM risk report</a></nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>A $2 part going end-of-life can kill your whole product.</h1>
+    <p class="sub">BOM Sentinel watches every line of your bill of materials — lifecycle status, EOL notices,
+    distributor stock and price drift — and warns you while you still have options.
+    Built for hardware teams too small for $10,000/yr enterprise tools.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#free-report">Get a free BOM risk report</a>
+      <a class="btn ghost" href="#report">What's in the report</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>620,000+</b><span>electronic parts discontinued in 2025 alone <a href="https://www.z2data.com/insights/components-are-going-eol-without-product-change-notifications-at-alarming-rates" rel="nofollow">[source]</a></span></div>
+      <div class="stat"><b>~1 in 3</b><span>EOL events arrive with no formal change notice from the manufacturer <a href="https://www.z2data.com/insights/components-are-going-eol-without-product-change-notifications-at-alarming-rates" rel="nofollow">[source]</a></span></div>
+      <div class="stat"><b>Redesign + re-cert</b><span>what an unnoticed obsolete part costs you: new layout, new approvals (FCC/CE/ISED), lost time-to-market</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><p><strong>Send your BOM.</strong> Export CSV from KiCad, Altium, Eagle, Fusion, or your PLM — any file with manufacturer part numbers works.</p></div>
+      <div class="step"><span class="n">2</span><p><strong>We check every line</strong> against live distributor and manufacturer lifecycle data: Active / NRND / EOL / Obsolete, stock depth, sourcing risk.</p></div>
+      <div class="step"><span class="n">3</span><p><strong>You get an engineer-readable report</strong> in 48 hours — critical items first, with candidate alternates where they exist.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="report">
+  <div class="wrap">
+    <h2>What's in the report</h2>
+    <ul class="report-list">
+      <li>Line-by-line lifecycle status: Active / NRND / EOL / Obsolete / Unknown</li>
+      <li>Availability risk: distributor stock depth and single-source flags</li>
+      <li>Top critical items with plain-English impact notes — what breaks, and when</li>
+      <li>Candidate drop-in alternates for critical parts (marked for engineering verification — we don't pretend substitution is automatic)</li>
+      <li>An overall BOM risk score you can put in front of management</li>
+    </ul>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <h2>Pricing</h2>
+    <div class="tiers">
+      <div class="tier">
+        <span class="tag">Start here</span>
+        <h3>Free risk report</h3>
+        <div class="price">$0</div>
+        <ul>
+          <li>One BOM, up to 200 lines</li>
+          <li>Lifecycle status for every line</li>
+          <li>Top-5 critical items explained</li>
+          <li>Delivered by email in 48 hours</li>
+          <li>No card required</li>
+        </ul>
+        <a class="btn ghost" href="#free-report">Request free report</a>
+      </div>
+      <div class="tier">
+        <span class="tag">One-time</span>
+        <h3>Deep audit</h3>
+        <div class="price">$49 <small>USD, one-time</small></div>
+        <ul>
+          <li>Up to 500 lines</li>
+          <li>Everything in the free report</li>
+          <li>Full line-by-line annex</li>
+          <li>Candidate alternates for <em>all</em> critical parts</li>
+          <li>Email Q&amp;A on the findings</li>
+        </ul>
+        <a class="btn primary checkout" data-plan="audit49" href="STRIPE_LINK_AUDIT_PLACEHOLDER">Buy deep audit — $49</a>
+      </div>
+      <div class="tier featured">
+        <span class="tag">Founding offer — first 20 teams</span>
+        <h3>Continuous monitoring</h3>
+        <div class="price">$29<small>/mo USD, founding price locked</small></div>
+        <ul>
+          <li>Up to 3 BOMs, re-checked weekly</li>
+          <li>Instant alerts on EOL / NRND / stock collapse</li>
+          <li>Monthly management-ready summary</li>
+          <li>Priority email support</li>
+          <li>Cancel anytime</li>
+        </ul>
+        <a class="btn primary checkout" data-plan="monitor29" href="STRIPE_LINK_MONITOR_PLACEHOLDER">Start monitoring — $29/mo</a>
+      </div>
+    </div>
+    <p class="notice">Prices in USD. Canadian customers: applicable taxes added at checkout.</p>
+  </div>
+</section>
+
+<section id="free-report">
+  <div class="wrap">
+    <h2>Get your free BOM risk report</h2>
+    <form id="audit-form" method="POST" action="/api/submit">
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label for="email">Work email <span class="opt">(where we send the report)</span></label>
+      <input type="email" id="email" name="email" required placeholder="you@company.com">
+      <label for="name">Name <span class="opt">(optional)</span></label>
+      <input type="text" id="name" name="name" placeholder="Ada Lovelace">
+      <label for="company">Company / project <span class="opt">(optional)</span></label>
+      <input type="text" id="company" name="company" placeholder="Acme Robotics">
+      <label>Your BOM (CSV)</label>
+      <div class="fileline">
+        <input type="file" id="bomfile" accept=".csv,.txt,text/csv" >
+        <span class="hint">or paste below — any CSV with a manufacturer-part-number column. Max 200 lines for the free report.</span>
+      </div>
+      <label for="bom" class="srconly">BOM contents</label>
+      <textarea id="bom" name="bom" placeholder="RefDes,MPN,Manufacturer,Qty&#10;U1,STM32F103C8T6,ST,1&#10;U2,W25Q64JVSSIQ,Winbond,1&#10;..."></textarea>
+      <label for="context">Anything we should know? <span class="opt">(optional — production volume, product lifetime target, worst EOL surprise so far…)</span></label>
+      <textarea id="context" name="context" style="min-height:70px"></textarea>
+      <div style="margin-top:20px"><button class="btn primary" type="submit" id="submit-btn">Send my BOM — get the free report</button></div>
+      <p class="notice">Your BOM is confidential: used only to produce your report, never shared or resold, deleted on request.
+      We'll only email you about your report. During beta, every report is reviewed by a human engineer before it ships.</p>
+    </form>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap">
+    <h2>Questions engineers actually ask</h2>
+    <details><summary>Where does your data come from?</summary>
+      <p>Licensed component-data APIs (Octopart/Nexar, Mouser, DigiKey) plus manufacturer lifecycle and change notices. No ToS-violating scraping.</p></details>
+    <details><summary>Is my BOM confidential?</summary>
+      <p>Yes. It's used only to produce your report, stored encrypted, never shared or resold, and deleted on request. We'll sign an NDA for paid plans.</p></details>
+    <details><summary>What file formats do you take?</summary>
+      <p>CSV (or anything you can save as CSV). We need a manufacturer part number column; quantity and reference designators help but aren't required. KiCad/Altium/Eagle BOM exports work as-is.</p></details>
+    <details><summary>Are your suggested alternates safe to drop in?</summary>
+      <p>They're <em>candidates</em> with reasoning attached — same function, package, and key specs where we can verify them. You still do engineering verification before committing. We're decision support, not a substitute for sign-off.</p></details>
+    <details><summary>Who is behind this?</summary>
+      <p>An electrical engineer in Winnipeg, Canada, plus an automated analysis pipeline. It's a new service (that's why there's a beta tag and founding pricing) — during beta a human engineer reviews every report before it goes out.</p></details>
+    <details><summary>I have more than 200 lines / multiple BOMs.</summary>
+      <p>The $49 deep audit covers 500 lines; monitoring covers 3 BOMs. Bigger than that? Email us — we'll quote something sane.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <strong style="color:var(--fg)">BOM Sentinel</strong><br>
+        Obsolescence monitoring for small hardware teams.<br>
+        Winnipeg, Canada · <a href="mailto:CONTACT_EMAIL_PLACEHOLDER">CONTACT_EMAIL_PLACEHOLDER</a>
+      </div>
+      <div>
+        <a href="/privacy.html">Privacy</a><br>
+        <a href="#pricing">Pricing</a><br>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+    <p class="fineprint">© 2026 BOM Sentinel. Reports are decision-support information, not engineering sign-off;
+    verify any component substitution before use. Lifecycle and stock data reflect our sources at analysis time and can change without notice.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // File -> textarea
+  var f=document.getElementById('bomfile'), ta=document.getElementById('bom');
+  if(f){ f.addEventListener('change',function(){
+    var file=f.files&&f.files[0]; if(!file) return;
+    if(file.size>400*1024){ alert('File too large (400 KB max). Trim to the MPN/qty columns and retry.'); f.value=''; return; }
+    var r=new FileReader(); r.onload=function(){ ta.value=String(r.result||''); }; r.readAsText(file);
+  }); }
+
+  // Checkout buttons: log intent, guard unset links
+  document.querySelectorAll('a.checkout').forEach(function(a){
+    var unset = a.getAttribute('href').indexOf('STRIPE_LINK')===0;
+    a.addEventListener('click',function(e){
+      if(unset){ e.preventDefault(); alert('Checkout opens at launch — request the free report meanwhile.'); return; }
+      try{ navigator.sendBeacon('/api/event', JSON.stringify({type:'checkout_click', plan:a.dataset.plan})); }catch(_){}
+    });
+  });
+
+  // Form submit via fetch (falls back to normal POST without JS)
+  var form=document.getElementById('audit-form');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var bom=ta.value.trim();
+    if(!bom){ alert('Paste your BOM or choose a CSV file first.'); return; }
+    var btn=document.getElementById('submit-btn'); btn.disabled=true; btn.textContent='Sending…';
+    var payload={ email:form.email.value, name:form.name.value, company:form.company.value,
+                  context:form.context.value, bom:bom, website:form.website.value,
+                  bom_lines: bom.split(/\r?\n/).filter(function(l){return l.trim();}).length };
+    fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){ if(r.ok){ location.href='/thanks.html'; } else { return r.text().then(function(t){throw new Error(t)}); } })
+      .catch(function(err){ btn.disabled=false; btn.textContent='Send my BOM — get the free report';
+        alert('Something went wrong ('+err.message+'). Email us your BOM instead: CONTACT_EMAIL_PLACEHOLDER'); });
+  });
+})();
+</script>
+<!-- Cloudflare Web Analytics: uncomment after pasting your token
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "CF_ANALYTICS_TOKEN_PLACEHOLDER"}'></script>
+-->
+</body>
+</html>

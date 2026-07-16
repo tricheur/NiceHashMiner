@@ -1,0 +1,21 @@
+RefDes,Description,Manufacturer,MPN,Qty
+U1,MCU ARM Cortex-M3,STMicroelectronics,STM32F103C8T6,1
+U2,SPI NOR Flash 64Mbit,Winbond,W25Q64JVSSIQ,1
+U3,WiFi/BT module,Espressif,ESP32-WROOM-32E,1
+U4,Buck converter 3A,Texas Instruments,TPS54331DR,1
+U5,LDO 3.3V 1A,Advanced Monolithic Systems,AMS1117-3.3,2
+U6,CAN controller,Microchip,MCP2515-I/SO,1
+U7,USB-UART bridge,FTDI,FT232RL-REEL,1
+U8,RS-232 transceiver,Texas Instruments,MAX232DR,1
+U9,Op-amp dual,Texas Instruments,LM358DR,3
+U10,8-bit MCU,Microchip,ATMEGA328P-AU,1
+Q1,N-MOSFET 30V,Infineon,IRLML6344TRPBF,4
+D1,Schottky 1A,ON Semiconductor,MBRA130LT3G,2
+Y1,Crystal 8MHz,ECS,ECS-80-20-30B-DU,1
+J1,USB-C receptacle,GCT,USB4105-GF-A,1
+J2,Header 2x5,Samtec,FTSH-105-01-L-DV-K,1
+C1,Cap 100nF 0603,Murata,GRM188R71H104KA93D,12
+C2,Cap 10uF 0805,Samsung,CL21A106KAYNNNE,4
+R1,Res 10k 0603,Yageo,RC0603FR-0710KL,8
+R2,Res 1k 0603,Yageo,RC0603FR-071KL,6
+L1,Inductor 10uH,Bourns,SRR1260-100M,1

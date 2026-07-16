@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — BOM Sentinel</title>
+<style>
+  :root{--bg:#faf9f7;--fg:#1c1917;--muted:#57534e;--line:#e7e5e4;--accent:#c2410c}
+  @media (prefers-color-scheme: dark){:root{--bg:#151312;--fg:#e7e5e4;--muted:#a8a29e;--line:#37322e;--accent:#f97316}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+  .wrap{max-width:720px;margin:0 auto;padding:48px 20px}
+  h1{font-size:28px;margin-bottom:8px} h2{font-size:19px;margin:26px 0 8px}
+  p,li{color:var(--muted)} ul{margin:8px 0 8px 22px}
+  a{color:var(--accent)}
+  .updated{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Privacy</h1>
+  <p class="updated">Last updated: July 2026 · Plain-English version — this is the whole policy.</p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li><strong>What you give us:</strong> your email, optional name/company, the BOM you submit, and any context notes.</li>
+    <li><strong>What our infrastructure logs:</strong> standard web logs and privacy-friendly, cookie-less analytics (Cloudflare Web Analytics). We don't run ad trackers and we don't use tracking cookies.</li>
+  </ul>
+
+  <h2>What we do with it</h2>
+  <ul>
+    <li>Your BOM is used for exactly one thing: producing your risk report. It is never shared, sold, or used to train anything.</li>
+    <li>Your email is used to deliver the report and, only if you asked for it, service updates. No marketing lists by default.</li>
+    <li>Component part numbers from your BOM are queried against component-data providers (Octopart/Nexar, Mouser, DigiKey) to fetch lifecycle/stock data. Part numbers are industry-public identifiers; your BOM as a document, your identity, and your product context are never sent to those providers.</li>
+  </ul>
+
+  <h2>Retention & deletion</h2>
+  <ul>
+    <li>BOMs and reports are kept while your request or subscription is active so we can answer follow-ups.</li>
+    <li>Email us to delete everything — we do it within 7 days and confirm.</li>
+  </ul>
+
+  <h2>Where it lives</h2>
+  <p>Data is stored on Cloudflare's platform (global edge network). Payments are handled entirely by Stripe — we never see or store card numbers.</p>
+
+  <h2>Contact</h2>
+  <p>Privacy questions or deletion requests: <a href="mailto:CONTACT_EMAIL_PLACEHOLDER">CONTACT_EMAIL_PLACEHOLDER</a> · BOM Sentinel, Winnipeg, Canada.</p>
+</div>
+</body>
+</html>

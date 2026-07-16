@@ -1,0 +1,27 @@
+# BOM Sentinel — Cloudflare Pages project config.
+# Deploy (from this directory, after `npm i -g wrangler` and `wrangler login`):
+#   wrangler pages project create bom-sentinel   # first time only
+#   wrangler pages deploy public                 # every deploy
+#
+# One-time setup:
+#   wrangler d1 create bom_sentinel              # then paste database_id below
+#   wrangler d1 execute bom_sentinel --remote --file=schema.sql
+#   wrangler pages secret put RESEND_API_KEY     # optional (operator notifications)
+#
+# Reading leads later:
+#   wrangler d1 execute bom_sentinel --remote --command \
+#     "SELECT id,ts,email,company,bom_lines,status FROM leads ORDER BY id DESC LIMIT 20"
+
+name = "bom-sentinel"
+pages_build_output_dir = "public"
+compatibility_date = "2026-07-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bom_sentinel"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+# Where new-lead notifications go (works with Resend's onboarding sender
+# only if this is the same email you signed up to Resend with).
+NOTIFY_EMAIL = "REPLACE_WITH_OPERATOR_EMAIL"

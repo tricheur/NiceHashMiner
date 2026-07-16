@@ -6,13 +6,18 @@ Workspace for the AI-operated micro-business project (separate from the NiceHash
 
 | Phase | Status | Date |
 |---|---|---|
-| Phase 0 — Market research & shortlist | ✅ Complete — at CHECKPOINT 1 | 2026-07-16 |
-| Phase 1 — Zero-cost build & validation | ⏸ Blocked on operator candidate selection | — |
+| Phase 0 — Market research & shortlist | ✅ Complete | 2026-07-16 |
+| Phase 1 — Zero-cost build & validation | 🔨 Assets built — at CHECKPOINT 2 (operator setup + launch approval) | 2026-07-16 |
 | Phase 2 — Validated scale-up (≤$200/mo) | Not started | — |
 
 ## Documents
 
 - [`PHASE0-market-research.md`](./PHASE0-market-research.md) — full research report, scored 5-candidate shortlist, recommendation, compliance flags.
+- [`bom-sentinel/`](./bom-sentinel/) — the selected business (Candidate 1), Phase 1 build:
+  - `site/` — deploy-ready Cloudflare Pages landing page + lead-capture API + D1 schema
+  - `pipeline/` — BOM audit CLI (the concierge fulfillment engine), tested end-to-end in mock mode
+  - `launch/` — pre-registered validation/kill criteria, distribution plan, all outreach drafts
+  - `OPERATOR-CHECKLIST.md` — the exact human actions needed before launch (~75–90 min, $0)
 
 ## Standing constraints (from operator brief)
 
@@ -25,3 +30,4 @@ Workspace for the AI-operated micro-business project (separate from the NiceHash
 ## Decision log
 
 - **2026-07-16:** Phase 0 complete. Recommended pick: Candidate 1 "BOM Sentinel" (BOM lifecycle-risk monitoring micro-SaaS, $29–79/mo, concierge-first validation). Awaiting operator selection at Checkpoint 1.
+- **2026-07-16:** Operator selected **BOM Sentinel** at Checkpoint 1. Phase 1 assets built same day ($0 spent): landing page + lead API + D1 schema (deploy-ready), fulfillment pipeline (tested in mock mode), pre-registered validation criteria (≥15 audit requests AND ≥3 payment intents in 21 days; kill at <5 requests or 0 intents), distribution plan + outreach drafts. Now at Checkpoint 2: operator account setup + launch approval.
